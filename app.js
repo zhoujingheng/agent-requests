@@ -1,8 +1,9 @@
 /* ================= 配置 ================= */
-// 接收需求的邮箱：客户提交后，FormSubmit 会把内容转发到这里。改成你自己的邮箱即可。
-const NOTIFY_EMAIL = "294046665@qq.com";
-// FormSubmit 首次使用需激活：第一次提交后，去邮箱点确认链接，之后即可正常转发。
-const FORMSUBMIT_URL = "https://formsubmit.co/ajax/" + NOTIFY_EMAIL;
+// Web3Forms 邮件通知：把下面占位符换成你的 access key
+// 申请方法：打开 https://web3forms.com/ → Create Your Form → 输入 294046665@qq.com → 复制 access key 粘贴到这里
+// 免费额度 250 次/月，access key 可公开放前端，无需激活邮箱
+const WEB3FORMS_ACCESS_KEY = "YOUR_WEB3FORMS_ACCESS_KEY";
+const WEB3FORMS_URL = "https://api.web3forms.com/submit";
 
 const STORAGE_KEY = "agent_requests_v1";
 const LANG_KEY = "agent_site_lang";
@@ -205,13 +206,17 @@ function validate() {
 /* ================= 提交 ================= */
 async function forwardByEmail(data) {
   const m = I18N[LANG].mail;
+  // 未填 access key 时跳过，不影响客户提交（数据仍存本地）
+  if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY.indexOf("YOUR_") === 0) return false;
   try {
-    await fetch(FORMSUBMIT_URL, {
+    const res = await fetch(WEB3FORMS_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
-        _subject: `${t("mailSubject")}${data.title} · ¥${data.budget}`,
-        _template: "table",
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: `${t("mailSubject")}${data.title} · ¥${data.budget}`,
+        from_name: "Agent Hub",
+        replyto: data.contact.includes("@") ? data.contact : undefined,
         [m.title]: data.title,
         [m.type]: data.type,
         [m.budget]: "¥" + data.budget,
@@ -222,7 +227,8 @@ async function forwardByEmail(data) {
         [m.time]: fmtTime(data.time),
       }),
     });
-    return true;
+    const json = await res.json();
+    return !!(json && json.success);
   } catch (e) { return false; }
 }
 
