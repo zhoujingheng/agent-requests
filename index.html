@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="发布你的 AI Agent 需求 —— 需求、报价、工期由你定，合适的单我会主动联系你。" />
+  <title>Agent 接单台 · 发布你的 AI Agent 需求</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== 顶部导航 ===== -->
+  <header class="navbar">
+    <a class="brand" href="#top">
+      <span class="brand-logo">🤖</span>
+      <span class="brand-name">Agent 接单台</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#how">合作流程</a>
+      <a href="#form">发布需求</a>
+      <a href="#" id="adminLink">需求管理</a>
+    </nav>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero" id="top">
+    <div class="hero-orb orb-1"></div>
+    <div class="hero-orb orb-2"></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="badge">✨ AI Agent 定制对接</span>
+        <h1>发布你的 <span class="grad">Agent 需求</span></h1>
+        <p class="hero-sub">
+          需求、报价、工期都由你来定。<br />
+          提交后我会认真评估，<strong>合适的单子主动与你联系</strong>。
+        </p>
+        <div class="hero-actions">
+          <a href="#form" class="btn btn-primary">立即发布需求 →</a>
+          <a href="#how" class="btn btn-ghost">了解流程</a>
+        </div>
+        <div class="hero-stats">
+          <div><b>15+</b><span>已落地 Agent</span></div>
+          <div><b>1v1</b><span>专属对接</span></div>
+          <div><b>快捷</b><span>需求响应</span></div>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-card art-main">
+          <div class="art-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+          <div class="art-row"><span class="tag">需求</span><span class="line w80"></span></div>
+          <div class="art-row"><span class="tag">报价</span><span class="line w60"></span></div>
+          <div class="art-row"><span class="tag">工期</span><span class="line w70"></span></div>
+          <div class="art-check">✓ 已提交</div>
+        </div>
+        <div class="art-card art-float">💬 主动联系你</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 流程 ===== -->
+  <section class="section" id="how">
+    <div class="section-head">
+      <h2>合作流程</h2>
+      <p>简单三步，把想法交给我</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-icon">📝</div>
+        <h3>填写需求</h3>
+        <p>说清场景、预算与期望时间，信息越具体越好评估。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-icon">🔍</div>
+        <h3>我来评估</h3>
+        <p>筛选匹配度高、可交付的需求，认真对待每一份托付。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-icon">📞</div>
+        <h3>主动联系</h3>
+        <p>合适的单子我会主动对接细节、方案与交付计划。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 表单 ===== -->
+  <section class="section form-section" id="form">
+    <div class="section-head">
+      <h2>发布需求</h2>
+      <p>带 <span class="req">*</span> 为必填项</p>
+    </div>
+
+    <form class="card form-card" id="requestForm" novalidate>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="title">需求标题 <span class="req">*</span></label>
+          <input id="title" name="title" type="text" maxlength="80" placeholder="一句话概括，如：电商客服知识库问答 Agent" required />
+          <small class="err"></small>
+        </div>
+
+        <div class="field">
+          <label for="type">Agent 类型 <span class="req">*</span></label>
+          <select id="type" name="type" required>
+            <option value="">请选择类型</option>
+            <option>智能客服 / 问答</option>
+            <option>知识库 / 文档检索</option>
+            <option>数据分析 / 报表</option>
+            <option>自动化工作流</option>
+            <option>内容生成 / 文案</option>
+            <option>其他定制</option>
+          </select>
+          <small class="err"></small>
+        </div>
+
+        <div class="field">
+          <label for="budget">预算报价 <span class="req">*</span>（¥）</label>
+          <input id="budget" name="budget" type="number" min="0" step="1" placeholder="例如：3000" required />
+          <small class="err"></small>
+        </div>
+
+        <div class="field full">
+          <label for="desc">需求描述 <span class="req">*</span></label>
+          <textarea id="desc" name="desc" rows="5" maxlength="2000" placeholder="尽量描述：业务场景、要解决的问题、期望功能、有无现成资料等。" required></textarea>
+          <small class="err"></small>
+        </div>
+
+        <div class="field">
+          <label for="timeline">期望交付时间</label>
+          <select id="timeline" name="timeline">
+            <option value="">不限 / 可协商</option>
+            <option>越快越好</option>
+            <option>1 周内</option>
+            <option>2 周内</option>
+            <option>1 个月内</option>
+            <option>长期合作</option>
+          </select>
+          <small class="err"></small>
+        </div>
+
+        <div class="field">
+          <label for="name">你的称呼 <span class="req">*</span></label>
+          <input id="name" name="name" type="text" maxlength="40" placeholder="如：张先生 / 李明" required />
+          <small class="err"></small>
+        </div>
+
+        <div class="field full">
+          <label for="contact">联系方式 <span class="req">*</span></label>
+          <input id="contact" name="contact" type="text" maxlength="120" placeholder="邮箱或微信号，方便我联系你" required />
+          <small class="err"></small>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <p class="privacy">🔒 你的信息仅用于需求评估与对接，不会公开。</p>
+        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">提交需求</button>
+      </div>
+    </form>
+
+    <!-- 提交成功提示 -->
+    <div class="card success-box" id="successBox" hidden>
+      <div class="success-icon">✅</div>
+      <h3>需求已提交</h3>
+      <p id="successMsg">已收到你的需求，我会尽快评估。合适的单子会主动联系你。</p>
+      <button class="btn btn-ghost" id="anotherBtn">再发布一条</button>
+    </div>
+  </section>
+
+  <!-- ===== 页脚 ===== -->
+  <footer class="footer">
+    <div>Agent 接单台 · 让好想法落地</div>
+    <div class="footer-links">
+      <a href="#top">回到顶部</a>
+      <span>·</span>
+      <a href="#" id="adminLinkFooter">需求管理</a>
+    </div>
+  </footer>
+
+  <!-- ===== 管理面板（模态） ===== -->
+  <div class="modal" id="adminModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h3>📋 需求管理</h3>
+          <p class="modal-sub">数据保存在当前浏览器，可导出备份</p>
+        </div>
+        <button class="icon-btn" data-close aria-label="关闭">✕</button>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="stat">共 <b id="countNum">0</b> 条需求</div>
+        <div class="toolbar-btns">
+          <button class="btn btn-sm" id="exportCsvBtn">导出 CSV</button>
+          <button class="btn btn-sm" id="exportJsonBtn">导出 JSON</button>
+          <button class="btn btn-sm btn-danger" id="clearBtn">清空</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>时间</th><th>标题</th><th>类型</th><th>报价</th><th>工期</th>
+              <th>联系人</th><th>联系方式</th><th>描述</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="adminTbody"></tbody>
+        </table>
+        <div class="empty" id="emptyState" hidden>还没有需求记录</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
