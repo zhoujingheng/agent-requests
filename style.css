@@ -140,6 +140,7 @@ h1,h2,h3{line-height:1.25}
 
 /* ===== 模态 ===== */
 .modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal[hidden],.success-box[hidden],.toast[hidden]{display:none!important}
 .modal-backdrop{position:absolute;inset:0;background:rgba(15,17,35,.55);backdrop-filter:blur(4px)}
 .modal-panel{
   position:relative;z-index:2;width:100%;max-width:1080px;max-height:88vh;overflow:auto;
