@@ -1,7 +1,11 @@
 /* ================= 配置 ================= */
-// 接收需求的邮箱：客户提交后，FormSubmit 会把内容转发到这里。改邮箱只需改这一行。
+// 接收需求的邮箱（用于兜底邮件按钮）
 const NOTIFY_EMAIL = "294046665@qq.com";
-const FORMSUBMIT_URL = "https://formsubmit.co/" + NOTIFY_EMAIL;
+// Web3Forms 邮件通知：把下面占位符换成你的 access key
+// 申请：https://web3forms.com/ → Create Your Form → 输入 294046665@qq.com → 复制 key
+// 免费 250 次/月，key 可公开放前端，无需激活邮箱
+const WEB3FORMS_ACCESS_KEY = "YOUR_WEB3FORMS_ACCESS_KEY";
+const WEB3FORMS_URL = "https://api.web3forms.com/submit";
 
 const STORAGE_KEY = "agent_requests_v1";
 const LANG_KEY = "agent_site_lang";
@@ -37,8 +41,12 @@ const I18N = {
     submitBtn: "提交需求", submitting: "提交中…",
     successTitle: "需求已提交",
     successMsgBase: "已收到你的需求，我会尽快评估。合适的单子会主动联系你。",
-    successMsgLocal: "已收到你的需求（本地已记录），我会尽快评估并联系你。",
+    successMsgLocal: "需求已记录在本页面。为确保我收到，请点下方「复制需求单」或「用邮件发送」发给我。",
     anotherBtn: "再发布一条",
+    copyReq: "复制需求单", mailtoBtn: "用邮件发送",
+    successTip: "若未收到自动通知，可复制或点击「用邮件发送」直接发给我。",
+    copied: "需求单已复制，可直接发给我",
+    mailSubjectTpl: "Agent 需求：",
     footerText: "Agent 接单台 · 让好想法落地", backTop: "回到顶部",
     adminTitle: "📋 需求管理", adminSub: "数据保存在当前浏览器，可导出备份",
     adminCount: '共 <b id="countNum">0</b> 条需求',
@@ -87,8 +95,12 @@ const I18N = {
     submitBtn: "Submit request", submitting: "Submitting…",
     successTitle: "Request submitted",
     successMsgBase: "We've received your request and will review it shortly. We'll reach out if it's a good fit.",
-    successMsgLocal: "Request received (saved locally). We'll review it and contact you soon.",
+    successMsgLocal: "Your request is saved on this page. To make sure we receive it, please copy or email it using the buttons below.",
     anotherBtn: "Post another",
+    copyReq: "Copy request", mailtoBtn: "Send via email",
+    successTip: "If automatic notification fails, copy or email the request directly.",
+    copied: "Request copied — send it to us",
+    mailSubjectTpl: "Agent Request: ",
     footerText: "Agent Hub · Bring good ideas to life", backTop: "Back to top",
     adminTitle: "📋 Request Management", adminSub: "Data is stored in this browser; export for backup",
     adminCount: '<b id="countNum">0</b> requests total',
@@ -111,6 +123,7 @@ const I18N = {
 };
 
 let LANG = "zh";
+let lastEmailed = false;
 function t(key) { return (I18N[LANG] && I18N[LANG][key]) || I18N.zh[key] || key; }
 
 /* ================= DOM ================= */
@@ -143,8 +156,8 @@ function applyLang(lang) {
   document.querySelectorAll(".lang-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.lang === LANG);
   });
-  // 切换语言后，若成功提示正显示，同步其事文本
-  if (!successBox.hidden) successMsg.textContent = t("successMsgBase");
+  // 切换语言后，若成功提示正显示，同步其文本
+  if (!successBox.hidden) successMsg.textContent = lastEmailed ? t("successMsgBase") : t("successMsgLocal");
 }
 
 document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -202,47 +215,46 @@ function validate() {
 }
 
 /* ================= 提交 ================= */
-function forwardByEmail(data) {
-  // 用隐藏 iframe + 真实表单提交到 FormSubmit 标准端点：
-  // 浏览器表单提交自带正确 Referer/Origin，不受 CORS 限制，稳定发信且不刷新页面。
+function buildRequestText(data) {
   const m = I18N[LANG].mail;
-  const fields = {
-    _subject: `${t("mailSubject")}${data.title} · ¥${data.budget}`,
-    _template: "table",
-    [m.title]: data.title,
-    [m.type]: data.type,
-    [m.budget]: "¥" + data.budget,
-    [m.timeline]: data.timeline || t("flexible"),
-    [m.desc]: data.desc,
-    [m.name]: data.name,
-    [m.contact]: data.contact,
-    [m.time]: fmtTime(data.time),
-  };
-  const form = document.createElement("form");
-  form.method = "POST";
-  form.action = FORMSUBMIT_URL;
-  form.target = "fs-hidden-frame";
-  form.style.display = "none";
-  Object.keys(fields).forEach((k) => {
-    const input = document.createElement("input");
-    input.type = "hidden";
-    input.name = k;
-    input.value = fields[k];
-    form.appendChild(input);
-  });
-  document.body.appendChild(form);
+  return [
+    `${m.title}: ${data.title}`,
+    `${m.type}: ${data.type}`,
+    `${m.budget}: ¥${data.budget}`,
+    `${m.timeline}: ${data.timeline || t("flexible")}`,
+    `${m.desc}: ${data.desc}`,
+    `${m.name}: ${data.name}`,
+    `${m.contact}: ${data.contact}`,
+    `${m.time}: ${fmtTime(data.time)}`,
+  ].join("\n");
+}
 
-  let iframe = document.getElementById("fs-hidden-frame");
-  if (!iframe) {
-    iframe = document.createElement("iframe");
-    iframe.id = "fs-hidden-frame";
-    iframe.name = "fs-hidden-frame";
-    iframe.style.display = "none";
-    document.body.appendChild(iframe);
-  }
-  form.submit();
-  form.remove();
-  return true; // 表单提交不阻塞页面；成功与否不影响本地保存
+async function forwardByEmail(data) {
+  // 未配置 key 时跳过，走兜底复制/发信流程
+  if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY.indexOf("YOUR_") === 0) return false;
+  const m = I18N[LANG].mail;
+  try {
+    const res = await fetch(WEB3FORMS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: `${t("mailSubject")}${data.title} · ¥${data.budget}`,
+        from_name: "Agent Hub",
+        replyto: data.contact.includes("@") ? data.contact : undefined,
+        [m.title]: data.title,
+        [m.type]: data.type,
+        [m.budget]: "¥" + data.budget,
+        [m.timeline]: data.timeline || t("flexible"),
+        [m.desc]: data.desc,
+        [m.name]: data.name,
+        [m.contact]: data.contact,
+        [m.time]: fmtTime(data.time),
+      }),
+    });
+    const json = await res.json();
+    return !!(json && json.success);
+  } catch (e) { return false; }
 }
 
 form.addEventListener("submit", async (e) => {
@@ -267,7 +279,22 @@ form.addEventListener("submit", async (e) => {
   list.unshift(data);
   saveRequests(list);
 
-  const emailed = forwardByEmail(data);
+  const emailed = await forwardByEmail(data);
+  lastEmailed = emailed;
+  // 兜底：复制需求单 + mailto 按钮（无论自动通知是否成功都提供）
+  const text = buildRequestText(data);
+  document.getElementById("copyReqBtn").onclick = async () => {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    }
+    showToast(t("copied"));
+  };
+  document.getElementById("mailtoBtn").href =
+    `mailto:${NOTIFY_EMAIL}?subject=${encodeURIComponent(t("mailSubjectTpl") + data.title)}&body=${encodeURIComponent(text)}`;
+
   form.hidden = true;
   successBox.hidden = false;
   successMsg.textContent = emailed ? t("successMsgBase") : t("successMsgLocal");

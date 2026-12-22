@@ -134,6 +134,10 @@ h1,h2,h3{line-height:1.25}
 .success-icon{font-size:56px;margin-bottom:16px}
 .success-box h3{font-size:26px;margin-bottom:10px}
 .success-box p{color:var(--muted);max-width:460px;margin:0 auto 24px}
+.success-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.success-actions .btn-ghost{background:#f0edff;color:var(--primary-dark);border-color:transparent}
+.success-actions .btn-ghost:hover{background:#e5e0ff}
+.success-tip{font-size:13px;margin-top:20px!important;margin-bottom:0!important}
 
 /* ===== 页脚 ===== */
 .footer{

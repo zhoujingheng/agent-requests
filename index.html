@@ -168,7 +168,12 @@
       <div class="success-icon">✅</div>
       <h3 data-i18n="successTitle">需求已提交</h3>
       <p id="successMsg" data-i18n="successMsgBase">已收到你的需求，我会尽快评估。合适的单子会主动联系你。</p>
-      <button class="btn btn-ghost" id="anotherBtn" data-i18n="anotherBtn">再发布一条</button>
+      <div class="success-actions">
+        <button class="btn btn-ghost" id="copyReqBtn" data-i18n="copyReq">复制需求单</button>
+        <a class="btn btn-ghost" id="mailtoBtn" href="#" data-i18n="mailtoBtn">用邮件发送</a>
+        <button class="btn btn-ghost" id="anotherBtn" data-i18n="anotherBtn">再发布一条</button>
+      </div>
+      <p class="success-tip" id="successTip" data-i18n="successTip">若未收到自动通知，可复制或点击「用邮件发送」直接发给我。</p>
     </div>
   </section>
 
