@@ -4,7 +4,7 @@ const NOTIFY_EMAIL = "294046665@qq.com";
 // Web3Forms 邮件通知：把下面占位符换成你的 access key
 // 申请：https://web3forms.com/ → Create Your Form → 输入 294046665@qq.com → 复制 key
 // 免费 250 次/月，key 可公开放前端，无需激活邮箱
-const WEB3FORMS_ACCESS_KEY = "YOUR_WEB3FORMS_ACCESS_KEY";
+const WEB3FORMS_ACCESS_KEY = "d9fd12c3-8d28-416d-81c6-c5a1d4a6854a";
 const WEB3FORMS_URL = "https://api.web3forms.com/submit";
 
 const STORAGE_KEY = "agent_requests_v1";
